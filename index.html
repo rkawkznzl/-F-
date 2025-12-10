@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>GTX-A!</title>
+    <style>
+      body {
+        background-color: #202020;
+        margin: 0;
+        padding: 0;
+
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        height: 100vh;
+        width: 100vw;
+      }
+
+      .map-container {
+        background-color: #202020;
+        position: relative;
+        width: 2560px;
+        height: 1600px;
+
+        transform-origin: center center;
+        left: -250px;
+        margin: 0;
+
+        transform: scale(0.5);
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          margin-top: 150px;
+        }
+        to {
+          opacity: 1;
+          margin-top: 0;
+        }
+      }
+
+      @keyframes floating {
+        0% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+        100% {
+          transform: translateY(0px);
+        }
+      }
+
+      /* 다같이 */
+      .obj {
+        position: absolute;
+        display: block;
+
+        transition: opacity 0.3s ease;
+        animation: slideUp 1s ease-out backwards;
+      }
+
+      .track {
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .text {
+        z-index: 5;
+      }
+
+      #logo {
+        z-index: 30;
+      }
+
+      .station {
+        z-index: 20;
+        cursor: pointer;
+        animation: slideUp 1s ease-out backwards,
+          floating 3s ease-in-out infinite;
+      }
+
+      .popup {
+        z-index: 40;
+        opacity: 0;
+        pointer-events: none;
+        animation: none !important;
+      }
+
+      /* 아졸려용 */
+      #bb1,
+      #bb2,
+      #bb3 {
+        z-index: 20;
+
+        /* 용려절아 */
+        opacity: 0 !important;
+
+        pointer-events: none;
+
+        /* 둥둥 */
+        animation: floating 3s ease-in-out infinite;
+      }
+
+      #bb1 {
+        animation-delay: 0.1s;
+      }
+      #bb2 {
+        animation-delay: 0.4s;
+      }
+      #bb3 {
+        animation-delay: 0.7s;
+      }
+
+      /* 지삐띠 도아줘 */
+
+      /* 1. 역 선택 시 -> 전체 흐리게 */
+      .map-container.dimmed .obj {
+        opacity: 0.1;
+      }
+
+      /* 2. 역 선택 시 -> 팝업 겹침 방지 */
+      .map-container.dimmed .popup {
+        opacity: 0 !important;
+      }
+
+      /* 3. 역 선택 시 -> 로고 선명하게 */
+      .map-container.dimmed #logo {
+        opacity: 1;
+      }
+
+      /* 4. 역 선택 시(dimmed) -> bb 요소들 강제로 보이게 설정 */
+      .map-container.dimmed #bb1,
+      .map-container.dimmed #bb2,
+      .map-container.dimmed #bb3 {
+        opacity: 1 !important;
+      }
+
+      /* 5. 선택된 역 선명하게 */
+      .station:hover {
+        opacity: 1 !important;
+      }
+
+      /* 6. 선택된 역의 짝꿍 팝업 선명하게 */
+      #uj:hover ~ #uj1 {
+        opacity: 1 !important;
+      }
+      #kt:hover ~ #kt1 {
+        opacity: 1 !important;
+      }
+      #dg:hover ~ #dg1 {
+        opacity: 1 !important;
+      }
+      #ys:hover ~ #ys1 {
+        opacity: 1 !important;
+      }
+      #so:hover ~ #so1 {
+        opacity: 1 !important;
+      }
+
+      /* 좌표 설정 */
+      #bb1 {
+        left: -141px;
+        top: 359px;
+      }
+
+      #bb2 {
+        left: 1827px;
+        top: 20px;
+      }
+
+      #bb3 {
+        left: 2126px;
+        top: 1092px;
+      }
+
+      #logo {
+        left: -150px;
+        top: 1478px;
+      }
+
+      #uj1,
+      #kt1,
+      #dg1,
+      #ys1,
+      #so1 {
+        left: 906px;
+        top: 214px;
+      }
+
+      #text1 {
+        left: 352.42px;
+        top: 919.27px;
+      }
+
+      #text2 {
+        left: 1789px;
+        top: 218px;
+      }
+
+      #text3 {
+        left: 710px;
+        top: 187px;
+      }
+
+      #track-u-k {
+        left: 498px;
+        top: 556px;
+      }
+
+      #track-k-d {
+        left: 1056px;
+        top: 556px;
+      }
+
+      #track-d-y {
+        left: 1614px;
+        top: 556px;
+      }
+
+      #track-y-s {
+        left: 1695px;
+        top: 1014px;
+      }
+
+      #uj {
+        left: 93px;
+        top: 174px;
+      }
+
+      #kt {
+        left: 651px;
+        top: 578px;
+      }
+
+      #dg {
+        left: 1209px;
+        top: 174px;
+      }
+
+      #ys {
+        left: 1863px;
+        top: 642px;
+      }
+
+      #so {
+        left: 1290px;
+        top: 1036px;
+      }
+
+      #kt {
+        animation-delay: 0.2s, 0.5s;
+      }
+
+      #dg {
+        animation-delay: 0.4s, 1s;
+      }
+
+      #ys {
+        animation-delay: 0.6s, 1.5s;
+      }
+
+      #so {
+        animation-delay: 0.8s, 2s;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="map-container">
+      <img src="bb1.png" id="bb1" class="obj" alt="장식요소1" />
+      <img src="bb2.png" id="bb2" class="obj" alt="장식요소2" />
+      <img src="bb3.png" id="bb3" class="obj" alt="장식요소3" />
+
+      <img src="uj.png" id="uj" class="obj station" alt="운정역" />
+      <img src="kt.png" id="kt" class="obj station" alt="킨텍스역" />
+      <img src="dg.png" id="dg" class="obj station" alt="대곡역" />
+      <img src="ys.png" id="ys" class="obj station" alt="연신내역" />
+      <img src="so.png" id="so" class="obj station" alt="서울역" />
+
+      <img src="uj1.png" id="uj1" class="obj popup" alt="운정 정보" />
+      <img src="kt1.png" id="kt1" class="obj popup" alt="킨텍스 정보" />
+      <img src="dg1.png" id="dg1" class="obj popup" alt="대곡 정보" />
+      <img src="ys1.png" id="ys1" class="obj popup" alt="연신내 정보" />
+      <img src="so1.png" id="so1" class="obj popup" alt="서울 정보" />
+
+      <img src="gtx.png" id="logo" class="obj" alt="로고" />
+
+      <img src="text1.png" id="text1" class="obj text" alt="텍스트1" />
+      <img src="text2.png" id="text2" class="obj text" alt="텍스트2" />
+      <img src="text3.png" id="text3" class="obj text" alt="텍스트3" />
+
+      <img src="u-k.png" id="track-u-k" class="obj track" alt="선로1" />
+      <img src="k-d.png" id="track-k-d" class="obj track" alt="선로2" />
+      <img src="d-y.png" id="track-d-y" class="obj track" alt="선로3" />
+      <img src="y-s.png" id="track-y-s" class="obj track" alt="선로4" />
+    </div>
+
+    <script>
+      const container = document.querySelector(".map-container");
+      const stations = document.querySelectorAll(".station");
+
+      stations.forEach((station) => {
+        station.addEventListener("mouseenter", () => {
+          container.classList.add("dimmed");
+        });
+        station.addEventListener("mouseleave", () => {
+          container.classList.remove("dimmed");
+        });
+      });
+    </script>
+  </body>
+</html>
